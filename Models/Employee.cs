@@ -3,8 +3,6 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Net.NetworkInformation;
 using System.Xml.Linq;
-using PagedList;
-using PagedList.Mvc;
 
 namespace EmployeeManagement.Models
 {
