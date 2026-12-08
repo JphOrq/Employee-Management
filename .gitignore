@@ -1,0 +1,8 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/images/023683ff-9b16-4729-bca6-57f41dbb78e4_Emo.jpg
+bin/
+obj/
+.vs/
