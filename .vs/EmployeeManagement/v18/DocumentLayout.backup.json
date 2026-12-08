@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\josep\\source\\repos\\Employee-Management\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\employeemanagement.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
@@ -15,16 +15,16 @@
       "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:models\\employee.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\migrations\\newemployeedbmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:migrations\\newemployeedbmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{23F1418A-4AC2-47B4-901B-9AF14D2F99D8}|EmployeeManagement.csproj|c:\\users\\josep\\source\\repos\\employee-management\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
@@ -42,7 +42,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 12,
           "Children": [
             {
               "$type": "Bookmark",
@@ -74,7 +74,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 5,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Users\\josep\\source\\repos\\Employee-Management\\Views\\Home\\Index.cshtml",
               "RelativeDocumentMoniker": "Views\\Home\\Index.cshtml",
@@ -88,7 +88,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "HomeController.cs",
               "DocumentMoniker": "C:\\Users\\josep\\source\\repos\\Employee-Management\\Controllers\\HomeController.cs",
               "RelativeDocumentMoniker": "Controllers\\HomeController.cs",
@@ -102,7 +102,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 3,
               "Title": "NewEmployeeDBModelSnapshot.cs",
               "DocumentMoniker": "C:\\Users\\josep\\source\\repos\\Employee-Management\\Migrations\\NewEmployeeDBModelSnapshot.cs",
               "RelativeDocumentMoniker": "Migrations\\NewEmployeeDBModelSnapshot.cs",
@@ -144,13 +144,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 0,
               "Title": "appsettings.json",
               "DocumentMoniker": "C:\\Users\\josep\\source\\repos\\Employee-Management\\appsettings.json",
               "RelativeDocumentMoniker": "appsettings.json",
               "ToolTip": "C:\\Users\\josep\\source\\repos\\Employee-Management\\appsettings.json",
               "RelativeToolTip": "appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAdAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAABQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-06T13:11:47.708Z",
               "EditorCaption": "",
