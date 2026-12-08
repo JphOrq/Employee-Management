@@ -1,0 +1,105 @@
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.rtl.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.rtl.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.rtl.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-grid.rtl.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.rtl.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.rtl.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.rtl.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-reboot.rtl.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.rtl.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.rtl.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.rtl.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap-utilities.rtl.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.min.css
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.min.css.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.bundle.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.bundle.js.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.bundle.min.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.bundle.min.js.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.esm.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.esm.js.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.esm.min.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.esm.min.js.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.js.map
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.min.js
+C:\Users\josep\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\js\bootstrap.min.js.map
+wwwroot\css\Error404.css
+wwwroot\css\site.css
+wwwroot\images\023683ff-9b16-4729-bca6-57f41dbb78e4_Emo.jpg
+wwwroot\images\0276075d-81e3-43c7-ba6b-55cd74c51ed5_742617000027 (C).jpg
+wwwroot\images\03009c54-ca0a-4f3c-b49f-71efcbea64a8_General Otep.jpg
+wwwroot\images\06402e4b-e7c7-4618-ad62-62a02e7b2c07_Che Guevara.jpg
+wwwroot\images\0bd134cf-8593-47ba-92a8-48c8146bb76c_Fairytale.jpg
+wwwroot\images\0ef87b5c-d54d-480d-8aec-d17f4e776a12_742617000027 (C).jpg
+wwwroot\images\15badb0e-686f-4f2e-a4bd-49d35dbd8d60_742617000027 (A).jpg
+wwwroot\images\1b1d2892-39d5-47b4-95b8-aee6166a2ef1_Case - IRON MAN'03.jpg
+wwwroot\images\1f79ad32-7a67-43bb-ad13-27083d3f335c_Smile Pirate.jpg
+wwwroot\images\2bba32f3-ff29-4287-a73e-5021f9d89ed4_PVU-Maintenance.jpg
+wwwroot\images\3ae8af11-801c-4f3d-8bc2-c3fcf1aba508_series2.jpg
+wwwroot\images\3d435dea-f79d-492a-9119-ac69586e8518_Alien'03.jpg
+wwwroot\images\4a20422d-04cc-4cc3-aee4-1cd38d8e58ff_Dj Bone.jpg
+wwwroot\images\50bbb700-f3d8-4ea1-9521-e3b40af98199_MV-01a.jpg
+wwwroot\images\5efd76be-2c26-4dca-b6ce-804be00d23d4_anime'09.jpg
+wwwroot\images\711c3adf-626b-435d-ae37-4083d4a7c95f_IRON MAN'01.jpg
+wwwroot\images\71b4f0d9-8709-4f01-bed0-6906f380e96b_Bob Marley.jpg
+wwwroot\images\7900c4c4-ddb7-4e78-b3cd-940c48d4eee4_One Punch Man.png
+wwwroot\images\79b1bf59-9f8a-40e1-a5a1-d082527e87f2_anime'01.jpg
+wwwroot\images\7f0778b2-c2f8-4fc3-b1f5-264996377c3f_04CelticsMug.jpg
+wwwroot\images\81de877e-8045-4b21-965a-017de7d88663_Honda TMX 125(Custom-Build-01).png
+wwwroot\images\82dfbd57-8784-4459-8d0b-9ea35a506c3a_Jin & Mugen Samurai Champloo.jpg
+wwwroot\images\84303b42-721c-4f63-aaef-f0e49e29fc3f_Alien'02.jpg
+wwwroot\images\8e779df0-99be-468d-bef6-f94fd4ad9b13_Evil Genius (Panda).jpeg
+wwwroot\images\9dcf7f04-4e42-4b15-aabc-2d2f049e70e8_Bob Marley.jpg
+wwwroot\images\a40b3f38-0873-4580-989a-f8aa71df2481_MACBETH'05.jpg
+wwwroot\images\a8014691-0006-4c6a-a97e-758da9039e58_MACBETH'02.png
+wwwroot\images\a8eeacb9-bd1e-4d7c-ac09-35019a14a976_Orange Anime.png
+wwwroot\images\aac99839-d460-4282-b0af-b469e14371de_Slipknot'02.jpg
+wwwroot\images\ab94dc85-03ac-4748-8bdf-5decc598d3ff_Lincoln Macbeth.jpeg
+wwwroot\images\ad5ae097-a737-48f9-a9d5-dc7ee240e577_SEAL - FULLMETAL ALCHEMIST.jpg
+wwwroot\images\aef1a444-55bc-4fd0-99ff-13b177be3873_Honda TMX 125(Custom-Build-02.a).jpg
+wwwroot\images\b10d0102-53dc-4580-9ebf-ea31d59b523b_HYDRA.jpg
+wwwroot\images\b3dbf53c-d45f-4ce1-9a7f-cae1154c270a_Antipolo Run.jpg
+wwwroot\images\b5077f8b-5807-49e2-aae6-6b9230648beb_SOUTHERNPRIDE'02.jpg
+wwwroot\images\bde2ecd0-7292-4921-a5af-256b8ad034aa_MV-02.jpg
+wwwroot\images\boneyard.jpg
+wwwroot\images\c06ffc1c-d6df-4bfb-8c57-a5d91f4ecdaa_SOUTHERNPRIDE'01.jpg
+wwwroot\images\c44f99ac-3228-44fd-a6a8-80fb1642ad5c_Timmy.jpg
+wwwroot\images\c83a5950-fecb-4b8e-9e56-9e042eac8308_You Are What You Listen To.jpg
+wwwroot\images\c99c9136-8e31-4d94-8c3c-041868de59fb_Clover.jpg
+wwwroot\images\cae3f2e2-837c-41a5-a680-765ad5ef728a_Logo - Brgy. Tibay.png
+wwwroot\images\cf53db4d-de7f-49f9-8d39-01cf76190514_742617000027 (A).jpg
+wwwroot\images\cfc1b65d-8cd5-4def-8852-15001b9415b7_Tower of Doom.png
+wwwroot\images\Clover.jpg
+wwwroot\images\dc9377bf-e247-4919-a79b-0134581fbc2c_Greyhoundz'1.jpg
+wwwroot\images\df6cb33e-b3ad-4920-9139-275395afd618_rakistaRadio.png
+wwwroot\images\e2c9b5ab-a4b2-4b31-a3db-cfe9d10a2acb_Minecraft-Creeper.jpg
+wwwroot\images\e582c7d3-8bec-4272-82b0-8bc87a1556f4_IMG_20230331_110451.jpg
+wwwroot\images\e880ad39-8236-4737-a6fc-abbc07d42b1b_Mama-Helmet(edited).jpg
+wwwroot\images\f3518991-8a9c-4f1b-bdcf-811221e58b52_Timmy.jpg
+wwwroot\images\Greyhoundz'1.jpg
+wwwroot\images\HYDRA.jpg
+wwwroot\images\MACBETH'05.jpg
+wwwroot\images\Timmy.jpg
+wwwroot\js\CustomScript.js
+C:\Users\josep\source\repos\Employee-Management\wwwroot\css\Error404.css
+C:\Users\josep\source\repos\Employee-Management\wwwroot\css\site.css
+C:\Users\josep\source\repos\Employee-Management\wwwroot\js\CustomScript.js

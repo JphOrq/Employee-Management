@@ -1,5 +1,9 @@
+using System;
+using EmployeeManagement.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -16,8 +20,22 @@ namespace EmployeeManagement
             Host.CreateDefaultBuilder(args)
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.ConfigureServices(services =>
-                        services.AddControllersWithViews());
+                    webBuilder.ConfigureServices((context, services) =>
+                    {
+                        string connectionString = context.Configuration
+                            .GetConnectionString("EmployeeDBConnection");
+
+                        if (string.IsNullOrWhiteSpace(connectionString))
+                        {
+                            throw new InvalidOperationException(
+                                "Connection string 'EmployeeDBConnection' is not configured.");
+                        }
+
+                        services.AddDbContext<NewEmployeeDB>(options =>
+                            options.UseSqlServer(connectionString));
+                        services.AddScoped<IEmployeeRepository, SQLEmployeeRepository>();
+                        services.AddControllersWithViews();
+                    });
 
                     webBuilder.Configure(app =>
                     {

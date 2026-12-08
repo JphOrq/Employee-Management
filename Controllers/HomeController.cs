@@ -1,26 +1,24 @@
-﻿using EmployeeManagement.Models;
+﻿
+using EmployeeManagement.Models;
 using EmployeeManagement.ViewModels;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis.Operations;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Net;
 
 namespace EmployeeManagement.Controllers
 {
     public class HomeController : Controller
     {
         private readonly IEmployeeRepository _employeeRepository;
-        private readonly IHostingEnvironment hostingEnvironment;
+        private readonly IWebHostEnvironment hostingEnvironment;
 
         public object Photos { get; private set; }
 
-        public HomeController(IEmployeeRepository employeeRepository,
-            IHostingEnvironment hostingEnvironment)
+        public HomeController(
+            IEmployeeRepository employeeRepository,
+            IWebHostEnvironment hostingEnvironment)
         {
             _employeeRepository = employeeRepository;
             this.hostingEnvironment = hostingEnvironment;
@@ -29,11 +27,18 @@ namespace EmployeeManagement.Controllers
         public IActionResult Index()
         {
             var employees = _employeeRepository.GetAllEmployee();
+
             return View(employees);
         }
 
         public ViewResult Details(int? id)
         {
+            if (!id.HasValue)
+            {
+                Response.StatusCode = 404;
+                return View("EmployeeNotFound", 0);
+            }
+
             Employee model = _employeeRepository.GetEmployee(id.Value);
 
             if (model == null)
@@ -42,24 +47,19 @@ namespace EmployeeManagement.Controllers
                 return View("EmployeeNotFound", id.Value);
             }
 
-            HomeDetailsViewModel homeDetailsViewModel = new HomeDetailsViewModel()
-            {
-                Employee = model, 
-                PageTitle = "Employee Details"
-            };
-           
+            HomeDetailsViewModel homeDetailsViewModel =
+                new HomeDetailsViewModel()
+                {
+                    Employee = model,
+                    PageTitle = "Employee Details"
+                };
+
             return View(homeDetailsViewModel);
         }
 
         [HttpGet]
         public ViewResult Create(int id)
         {
-            Employee employee = _employeeRepository.GetEmployee(id);
-
-            if (employee == null)
-            {
-                return View();
-            }
             return View();
         }
 
@@ -70,11 +70,15 @@ namespace EmployeeManagement.Controllers
             {
                 if (model.Department == Dept.None)
                 {
-                    ModelState.AddModelError("Department", "Invalid option selected!");
+                    ModelState.AddModelError(
+                        "Department",
+                        "Invalid option selected!");
+
                     return View(model);
                 }
 
-                string uniqueFileName = ProcessUploadedFiles(model.Photos);
+                string uniqueFileName =
+                    ProcessUploadedFiles(model.Photos);
 
                 Employee newEmployee = new Employee
                 {
@@ -90,7 +94,10 @@ namespace EmployeeManagement.Controllers
                 };
 
                 _employeeRepository.Add(newEmployee);
-                return RedirectToAction("Details", new { id = newEmployee.Id });
+
+                return RedirectToAction(
+                    "Details",
+                    new { id = newEmployee.Id });
             }
 
             return View(model);
@@ -99,26 +106,30 @@ namespace EmployeeManagement.Controllers
         [HttpGet]
         public ViewResult Edit(int id)
         {
-            Employee employee = _employeeRepository.GetEmployee(id);
+            Employee employee =
+                _employeeRepository.GetEmployee(id);
 
             if (employee == null)
             {
-                return View("Error");
+                Response.StatusCode = 404;
+                return View("EmployeeNotFound", id);
             }
 
-            EmployeeEditViewModel employeeEditViewModel = new EmployeeEditViewModel
-            {
-                Id = employee.Id,
-                FirstName = employee.FirstName,
-                MiddleName = employee.MiddleName,
-                LastName = employee.LastName,
-                Address = employee.Address,
-                BirthDate = employee.BirthDate,
-                Email = employee.Email,
-                Department = employee.Department,
-                Salary = employee.Salary,
-                ExistingPhotoPath = employee.PhotoPath
-            };
+            EmployeeEditViewModel employeeEditViewModel =
+                new EmployeeEditViewModel
+                {
+                    Id = employee.Id,
+                    FirstName = employee.FirstName,
+                    MiddleName = employee.MiddleName,
+                    LastName = employee.LastName,
+                    Address = employee.Address,
+                    BirthDate = employee.BirthDate,
+                    Email = employee.Email,
+                    Department = employee.Department,
+                    Salary = employee.Salary,
+                    ExistingPhotoPath = employee.PhotoPath
+                };
+
             return View(employeeEditViewModel);
         }
 
@@ -129,11 +140,21 @@ namespace EmployeeManagement.Controllers
             {
                 if (model.Department == Dept.None)
                 {
-                    ModelState.AddModelError("Department", "Invalid option selected!");
+                    ModelState.AddModelError(
+                        "Department",
+                        "Invalid option selected!");
+
                     return View(model);
                 }
 
-                Employee employee = _employeeRepository.GetEmployee(model.Id);
+                Employee employee =
+                    _employeeRepository.GetEmployee(model.Id);
+
+                if (employee == null)
+                {
+                    return NotFound();
+                }
+
                 employee.FirstName = model.FirstName;
                 employee.MiddleName = model.MiddleName;
                 employee.LastName = model.LastName;
@@ -143,19 +164,34 @@ namespace EmployeeManagement.Controllers
                 employee.Department = model.Department;
                 employee.Salary = model.Salary;
 
-                if (model.Photos != null)
-                {
-                    if (model.ExistingPhotoPath != null)
-                    {
-                        string filePath = Path.Combine(hostingEnvironment.WebRootPath, "images", model.ExistingPhotoPath);
-                        System.IO.File.Delete(filePath);
-                    }
+                string previousPhotoPath = employee.PhotoPath;
 
-                    string uniqueFileName = ProcessUploadedFiles(model.Photos);
+                if (model.Photos != null &&
+                    model.Photos.Length > 0)
+                {
+                    string uniqueFileName =
+                        ProcessUploadedFiles(model.Photos);
+
                     employee.PhotoPath = uniqueFileName;
                 }
 
                 _employeeRepository.Update(employee);
+
+                if (model.Photos != null &&
+                    model.Photos.Length > 0 &&
+                    !string.IsNullOrWhiteSpace(previousPhotoPath))
+                {
+                    string filePath = Path.Combine(
+                        hostingEnvironment.WebRootPath,
+                        "images",
+                        Path.GetFileName(previousPhotoPath));
+
+                    if (System.IO.File.Exists(filePath))
+                    {
+                        System.IO.File.Delete(filePath);
+                    }
+                }
+
                 return RedirectToAction("Index");
             }
 
@@ -164,29 +200,45 @@ namespace EmployeeManagement.Controllers
 
         private string ProcessUploadedFiles(IFormFile photo)
         {
-            string uniqueFileName = null;
-
-            if (photo != null)
+            if (photo == null || photo.Length == 0)
             {
-                string uploadsFolder = Path.Combine(hostingEnvironment.WebRootPath, "images");
-                uniqueFileName = Guid.NewGuid().ToString() + "_" + photo.FileName;
-                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
-                {
-                    photo.CopyTo(fileStream);
-                }
+                return null;
+            }
+
+            string uploadsFolder = Path.Combine(
+                hostingEnvironment.WebRootPath,
+                "images");
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            string uniqueFileName =
+                Guid.NewGuid().ToString() + "_" +
+                Path.GetFileName(photo.FileName);
+
+            string filePath = Path.Combine(
+                uploadsFolder,
+                uniqueFileName);
+
+            using (var fileStream = new FileStream(
+                filePath,
+                FileMode.CreateNew))
+            {
+                photo.CopyTo(fileStream);
             }
 
             return uniqueFileName;
         }
 
+        [HttpGet]
         public ActionResult Delete(int id)
         {
-            var employee = _employeeRepository.GetEmployee(id);
+            var employee =
+                _employeeRepository.GetEmployee(id);
 
             if (employee == null)
             {
-                return View("EmployeeNotFound");
+                Response.StatusCode = 404;
+                return View("EmployeeNotFound", id);
             }
 
             return View(employee);
@@ -195,17 +247,19 @@ namespace EmployeeManagement.Controllers
         [HttpPost]
         public ActionResult DeleteConfirmed(int id)
         {
-            var deletedEmployee = _employeeRepository.Delete(id);
+            var deletedEmployee =
+                _employeeRepository.Delete(id);
 
             if (deletedEmployee == null)
             {
-                return View("EmployeeNotFound");
+                Response.StatusCode = 404;
+                return View("EmployeeNotFound", id);
             }
 
             return RedirectToAction("Index");
         }
 
-    public ActionResult About()
+        public ActionResult About()
         {
             return View();
         }
