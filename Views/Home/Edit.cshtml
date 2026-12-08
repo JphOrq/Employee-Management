@@ -86,7 +86,7 @@
         @Html.LabelFor(model => model.Photos, htmlAttributes: new { @class = "control-label col-md-2" })
         <div class="col-sm-4">
             <div class="custom-file">
-                @Html.EditorFor(model => model.Photos, new { htmlAttributes = new { @class = "form-control custom-file-input", multiple = "multiple" } })
+                @Html.EditorFor(model => model.Photos, new { htmlAttributes = new { @class = "form-control custom-file-input" } })
                 @Html.LabelFor(model => model.Photos, "Click here to change photo", new { @class = "custom-file-label" })
             </div>
         </div>

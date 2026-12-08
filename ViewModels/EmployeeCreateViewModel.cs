@@ -27,7 +27,7 @@ namespace EmployeeManagement.ViewModels
 
         [Required(ErrorMessage = "Please enter the date of birth.")]
         [Display(Name = "Birthday:")]
-        [DisplayFormat(DataFormatString = "{0:MMMM/dd/yyyy}", ApplyFormatInEditMode = true)]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         [DataType(DataType.Date)]
         public DateTime BirthDate { get; set; }
 
