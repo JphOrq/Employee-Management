@@ -1,0 +1,47 @@
+@model EmployeeManagement.ViewModels.LoginViewModel
+
+@{
+    ViewBag.Title = "Login";
+}
+
+<main class="auth-card">
+    <div class="auth-heading">
+        <span class="auth-eyebrow">EMPLOYEE PORTAL</span>
+        <h1>Welcome back</h1>
+        <p>Sign in to continue to your workspace.</p>
+    </div>
+
+    <form action="@Url.Action("Login", "Account")" method="post" class="auth-form">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.ReturnUrl)
+        @Html.ValidationSummary(true, "", new { @class = "auth-validation-summary" })
+
+        <div class="auth-field">
+            @Html.LabelFor(model => model.Email, new { @class = "auth-label" })
+            @Html.TextBoxFor(model => model.Email, new { @class = "auth-input", type = "email", placeholder = "you@example.com", autocomplete = "username", required = "required", autofocus = "autofocus" })
+            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "auth-field-error" })
+        </div>
+
+        <div class="auth-field">
+            @Html.LabelFor(model => model.Password, new { @class = "auth-label" })
+            @Html.PasswordFor(model => model.Password, new { @class = "auth-input", placeholder = "Enter your password", autocomplete = "current-password", required = "required" })
+            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "auth-field-error" })
+        </div>
+
+        <div class="login-options">
+            <label class="login-remember">
+                @Html.CheckBoxFor(model => model.RememberMe)
+                <span>Remember me</span>
+            </label>
+        </div>
+
+        <button type="submit" class="auth-submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+    </form>
+
+    <p class="auth-switch">
+        New to the team?
+        <a href="@Url.Action("Register", "Account")">Create an account</a>
+    </p>
+
+    <p class="auth-note">Your account is protected with secure sign-in.</p>
+</main>

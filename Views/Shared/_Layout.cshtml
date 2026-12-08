@@ -1,4 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var isAuthPage =
+        ViewContext.RouteData.Values["controller"]?.ToString() == "Account" &&
+        (ViewContext.RouteData.Values["action"]?.ToString() == "Login" ||
+         ViewContext.RouteData.Values["action"]?.ToString() == "Register");
+    var isInfoPage =
+        ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
+        (ViewContext.RouteData.Values["action"]?.ToString() == "About" ||
+         ViewContext.RouteData.Values["action"]?.ToString() == "ContactUs");
+}
+
+<!DOCTYPE html>
 
 <html>
 <head>
@@ -9,12 +20,29 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">
     <link rel="icon" href="@Url.Content("~/images/Greyhoundz'1.jpg")" type="image/x-icon" />
     <link href="@Url.Content("~/css/Error404.css")" rel="stylesheet" />
+    @if (isAuthPage)
+    {
+        <link href="~/css/auth.css" rel="stylesheet" />
+    }
+    @if (isInfoPage)
+    {
+        <link href="~/css/portfolio-pages.css" rel="stylesheet" />
+    }
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-Piv4xVNRyMGpqkS2by6br4gNJ7DXjqk09RmUpJ8jgGtD7zP9yug3goQfGII0yAns" crossorigin="anonymous"></script>
 </head>
-<body>
-    <div class="container">
+<body class="@(isAuthPage ? "auth-page" : "")">
+    <div class="@(isAuthPage ? "auth-shell" : "container")">
+        @if (isAuthPage)
+        {
+            <div class="auth-brand">
+                <span class="auth-brand-mark" aria-hidden="true">EM</span>
+                <span class="auth-brand-name">Employee <strong>Management</strong></span>
+            </div>
+        }
+        else
+        {
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
             <a class="navbar-brand" href="@Url.Action("Index","Home")">
                 <img src="@Url.Content("~/images/MACBETH'05.jpg")" width="75" height="75" class="rounded-circle" />
@@ -31,18 +59,37 @@
                             <a class="nav-link text-light" href="@Url.Action("About","Home")">About</a>
                         </li>
                         <li class="nav-item active">
-                            <a class="nav-link text-light" href="@Url.Action("ContactUs","Home")">ContactUs</a>
+                            <a class="nav-link text-light" href="@Url.Action("ContactUs","Home")">Contact Us</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav ml-auto">
-                        <li class="nav-item active">
-                            <a class="nav-link text-light" href="@Url.Action("Register","Account")">Register</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-light">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form action="@Url.Action("Logout", "Account")" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link nav-link text-light">Log out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item active">
+                                <a class="nav-link text-light" href="@Url.Action("Login", "Account")">Login</a>
+                            </li>
+                            <li class="nav-item active">
+                                <a class="nav-link text-light" href="@Url.Action("Register", "Account")">Create account</a>
+                            </li>
+                        }
                     </ul>
                 </div>
         </nav>
+        }
 
-    <div class="content border border-dark p-3">
+    <div class="@(isAuthPage ? "auth-content" : isInfoPage ? "portfolio-content" : "content border border-dark p-3")">
         @RenderBody()
     </div>
 
@@ -51,9 +98,12 @@
             @RenderSection("Scripts", required: true)
         }
 
-        <footer>
-            <p>&copy; 2023 | WhiteUmbrella</p>
-        </footer>
+        @if (!isAuthPage)
+        {
+            <footer>
+                <p>&copy; 2023 | WhiteUmbrella</p>
+            </footer>
+        }
 
     </div>
 </body>

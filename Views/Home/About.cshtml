@@ -1,7 +1,142 @@
-﻿@model EmployeeManagement.ViewModels.EmployeeCreateViewModel
-
-@{
+﻿@{
     ViewBag.Title = "About";
 }
 
-<h1>This is About View.</h1>
+<main class="portfolio-page about-page">
+    <section class="portfolio-hero about-hero">
+        <div class="portfolio-hero-copy">
+            <span class="portfolio-eyebrow">ABOUT ME</span>
+            <h1>Building dependable software for real-world needs.</h1>
+            <p class="portfolio-lead">
+                I'm Joseph C. Orquita, a software developer focused on web applications and database-driven systems.
+                I bring together clear interfaces, reliable backend logic, and practical problem-solving.
+            </p>
+            <p class="portfolio-lead">
+                My current work supports the National Tuberculosis Program through web systems that help keep
+                information reliable, accurate, and aligned with government standards.
+            </p>
+            <div class="portfolio-hero-actions">
+                <a class="portfolio-button" href="@Url.Action("ContactUs", "Home")">Let's connect <span aria-hidden="true">&rarr;</span></a>
+                <a class="portfolio-text-link" href="#expertise">Explore my work <span aria-hidden="true">&darr;</span></a>
+            </div>
+        </div>
+
+        <aside class="about-profile-card">
+            <div class="about-avatar" aria-hidden="true">JO</div>
+            <span class="about-profile-kicker">SOFTWARE DEVELOPER</span>
+            <h2>Joseph C. Orquita</h2>
+            <p class="about-profile-role">Web &amp; application development</p>
+            <div class="about-stats">
+                <div>
+                    <strong>28</strong>
+                    <span>systems built</span>
+                </div>
+                <div>
+                    <strong>NC III</strong>
+                    <span>Web Development</span>
+                </div>
+            </div>
+            <p class="about-profile-note">Focused on useful, maintainable software and quality delivery.</p>
+        </aside>
+    </section>
+
+    <section class="portfolio-section" id="expertise">
+        <div class="portfolio-section-heading">
+            <span class="portfolio-eyebrow">WHAT I DO</span>
+            <h2>From the first screen to the database.</h2>
+            <p>I work across the application lifecycle, with an emphasis on dependable systems and thoughtful implementation.</p>
+        </div>
+
+        <div class="portfolio-feature-grid">
+            <article class="portfolio-feature-card">
+                <span class="feature-index">01</span>
+                <h3>Full-stack development</h3>
+                <p>Build and improve web applications across frontend, backend, and data layers.</p>
+            </article>
+            <article class="portfolio-feature-card">
+                <span class="feature-index">02</span>
+                <h3>Database systems</h3>
+                <p>Work with SQL Server, MySQL, and MariaDB to support structured, data-driven products.</p>
+            </article>
+            <article class="portfolio-feature-card">
+                <span class="feature-index">03</span>
+                <h3>Authentication &amp; security</h3>
+                <p>Implement account flows such as OTP, two-factor authentication, recovery, and access control.</p>
+            </article>
+            <article class="portfolio-feature-card">
+                <span class="feature-index">04</span>
+                <h3>Support &amp; maintenance</h3>
+                <p>Troubleshoot issues, optimize existing systems, support deployments, and keep production software running.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="portfolio-details-grid">
+        <div class="portfolio-panel">
+            <span class="portfolio-eyebrow">TECHNICAL TOOLKIT</span>
+            <h2>Tools I work with</h2>
+            <div class="portfolio-skill-list">
+                <span>PHP</span>
+                <span>C#</span>
+                <span>ASP.NET MVC</span>
+                <span>.NET Core</span>
+                <span>CodeIgniter</span>
+                <span>SQL Server</span>
+                <span>MySQL / MariaDB</span>
+                <span>Redis</span>
+                <span>WordPress</span>
+                <span>HTML &amp; CSS</span>
+                <span>JavaScript</span>
+                <span>jQuery</span>
+                <span>Bootstrap</span>
+                <span>Git &amp; GitHub</span>
+                <span>Visual Studio</span>
+            </div>
+        </div>
+
+        <div class="portfolio-panel">
+            <span class="portfolio-eyebrow">SELECTED WORK</span>
+            <h2>Systems with purpose</h2>
+            <ul class="portfolio-project-list">
+                <li>
+                    <span class="project-bullet">01</span>
+                    <div>
+                        <strong>Integrated Tuberculosis Information System</strong>
+                        <p>Web-based information systems supporting public health program workflows.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="project-bullet">02</span>
+                    <div>
+                        <strong>ITIS Lite</strong>
+                        <p>Private TB notification as part of the wider program ecosystem.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="project-bullet">03</span>
+                    <div>
+                        <strong>National Tuberculosis Control Program</strong>
+                        <p>Ongoing development and maintenance of systems for the national program.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="portfolio-credential">
+        <div class="credential-mark" aria-hidden="true">NC<br />III</div>
+        <div>
+            <span class="portfolio-eyebrow">PROFESSIONAL CREDENTIAL</span>
+            <h2>TESDA Web Development NC III</h2>
+            <p>Training and certification in building dynamic, database-driven web applications.</p>
+        </div>
+    </section>
+
+    <section class="portfolio-cta">
+        <div>
+            <span class="portfolio-eyebrow">HAVE A PROJECT IN MIND?</span>
+            <h2>Let's make something useful.</h2>
+        </div>
+        <a class="portfolio-button portfolio-button-light" href="@Url.Action("ContactUs", "Home")">Contact me <span aria-hidden="true">&rarr;</span></a>
+    </section>
+</main>

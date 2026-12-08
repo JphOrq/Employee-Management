@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace EmployeeManagement.Models
 {
-    public class NewEmployeeDB : DbContext
+    public class NewEmployeeDB : IdentityDbContext<IdentityUser>
     {
         public NewEmployeeDB(DbContextOptions<NewEmployeeDB> options)
             : base(options)
@@ -15,6 +16,8 @@ namespace EmployeeManagement.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<IdentityUser>().ToTable("Users", "dbo");
             modelBuilder.Seed();
         }
     }

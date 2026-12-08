@@ -1,5 +1,8 @@
-﻿namespace EmployeeManagement.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace EmployeeManagement.Controllers
 {
+    [Authorize]
     public class DepartmentsController
     {
         public string List()
