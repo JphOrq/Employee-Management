@@ -1,3 +1,67 @@
 ﻿.btn {
     width: 75px;
 }
+
+.main-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(23, 32, 51, 0.12);
+    color: #667085;
+    font-size: 0.9rem;
+}
+
+.footer-credit {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+.footer-github {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.footer-github:hover {
+    transform: translateY(-1px);
+    background-color: rgba(49, 91, 214, 0.08);
+}
+
+.footer-github:focus-visible {
+    outline: 2px solid #315bd6;
+    outline-offset: 3px;
+}
+
+.footer-github img {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.footer-github-dark {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .main-footer {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-github {
+        transition: none;
+    }
+}

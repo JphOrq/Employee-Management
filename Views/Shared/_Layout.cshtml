@@ -47,7 +47,7 @@
         {
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
             <a class="navbar-brand" href="@Url.Action("Index","Home")">
-                    <img src="@Url.Content("~/images/rakistaRadio.png")" width="75" height="75" class="rounded-circle" />
+                    <img src="@Url.Content("~/images/Neon_Blue_EM_Circle_Logo.png")" width="75" height="75" class="rounded-circle" />
             </a>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
                 <span class="navbar-toggler-icon"></span>
@@ -102,8 +102,16 @@
 
         @if (!isAuthPage)
         {
-            <footer>
-                <p>&copy; 2023-@DateTime.Now.Year | WhiteUmbrella</p>
+            <footer class="main-footer">
+                <p class="footer-credit">
+                    JphOrq
+                    <a class="footer-github" href="https://jphorq.github.io/Portfolio-Homepage/contact.html" target="_blank" rel="noopener noreferrer"
+                       aria-label="JphOrq portfolio contact page (opens in a new tab)">
+                        <img class="footer-github-light" src="@Url.Content("~/images/whiteumbrella_dark_Badge.png")" alt="" width="24" height="24" />
+                        @* <img class="footer-github-dark" src="@Url.Content("~/images/whiteumbrella_light_Emblem.png")" alt="" width="24" height="24" /> *@
+                    </a>
+                </p>
+                <p class="footer-credit">&copy; 2023 - @DateTime.Now.Year</p>
             </footer>
         }
 
