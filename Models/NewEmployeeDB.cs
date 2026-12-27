@@ -17,7 +17,15 @@ namespace EmployeeManagement.Models
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<IdentityUser>().ToTable("Users", "dbo");
+            modelBuilder.Entity<IdentityUser>(user =>
+            {
+                user.ToTable("Users", "dbo", table =>
+                    table.HasCheckConstraint("CK_Users_role", "[role] IN ('admin', 'member')"));
+                user.Property<string>("role")
+                    .HasMaxLength(6)
+                    .IsRequired()
+                    .HasDefaultValue("member");
+            });
             modelBuilder.Seed();
         }
     }

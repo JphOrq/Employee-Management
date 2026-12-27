@@ -187,6 +187,13 @@ namespace EmployeeManagement.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("role")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)")
+                        .HasDefaultValue("member");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
@@ -197,7 +204,10 @@ namespace EmployeeManagement.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.ToTable("Users", "dbo");
+                    b.ToTable("Users", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_role", "[role] IN ('admin', 'member')");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
