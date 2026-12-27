@@ -16,7 +16,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title | Employee Management System</title>
-    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="@Url.Content("~/css/site.css")" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">
     <link rel="icon" href="@Url.Content("~/images/Neon_Blue_EM_Circle_Logo.png")" type="image/x-icon" />
     <link href="@Url.Content("~/css/Error404.css")" rel="stylesheet" />
@@ -113,9 +113,12 @@
                 </p>
                 <p class="footer-credit">&copy; 2023 - @DateTime.Now.Year</p>
             </footer>
-            <script src="~/js/footer.js" asp-append-version="true"></script>
         }
-
     </div>
+    <button type="button" class="button button-primary back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+        <img src="@Url.Content("~/images/up-arrow.png")"
+             alt="" width="40" height="40" />
+    </button>
+    <script src="@Url.Content("~/js/footer.js")"></script>
 </body>
 </html>
