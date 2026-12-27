@@ -1,39 +1,34 @@
-﻿.btn {
+.btn {
     width: 75px;
 }
 
 .main-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    margin-top: 1.5rem;
-    padding: 1rem 0;
-    border-top: 1px solid rgba(23, 32, 51, 0.12);
-    color: #667085;
-    font-size: 0.9rem;
+    margin-top: auto;
+    padding: .85rem 1rem;
+    border-top: 1px solid var(--border, rgba(23, 32, 51, .12));
+    background: var(--surface, #fff);
+    color: var(--muted, #667085);
+    font-size: .875rem;
+    text-align: center;
 }
 
 .footer-credit {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    justify-content: center;
+    gap: .35rem;
     margin: 0;
+    color: var(--text, #172033);
+    font-weight: 600;
+    line-height: 1.25;
 }
 
 .footer-github {
-    display: inline-flex;
+    display: grid;
+    place-items: center;
     width: 2rem;
     height: 2rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.footer-github:hover {
-    transform: translateY(-1px);
-    background-color: rgba(49, 91, 214, 0.08);
+    border-radius: .35rem;
 }
 
 .footer-github:focus-visible {
@@ -42,26 +37,45 @@
 }
 
 .footer-github img {
-    display: block;
-    width: 24px;
-    height: 24px;
     object-fit: contain;
 }
 
-.footer-github-dark {
+.footer-github-dark,
+:root[data-scheme="dark"] .footer-github-light {
     display: none;
 }
 
-@media (max-width: 575.98px) {
-    .main-footer {
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
+:root[data-scheme="dark"] .main-footer {
+    background: var(--surface, #172033);
+    border-color: var(--border, #344054);
+}
+
+:root[data-scheme="dark"] .footer-credit {
+    color: var(--text, #fff);
+}
+
+:root[data-scheme="dark"] .footer-github-dark {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .main-footer.is-revealed {
+        animation: footer-reveal .35s ease-out;
+    }
+
+    .footer-github img {
+        transition: transform .45s ease;
+    }
+
+    .footer-github:hover img,
+    .footer-github:focus-visible img {
+        transform: scale(1.3) rotate(360deg);
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .footer-github {
-        transition: none;
+@keyframes footer-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(.4rem);
     }
 }

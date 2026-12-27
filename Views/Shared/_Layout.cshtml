@@ -102,17 +102,18 @@
 
         @if (!isAuthPage)
         {
-            <footer class="main-footer">
+            <footer class="main-footer reveal">
                 <p class="footer-credit">
                     JphOrq
                     <a class="footer-github" href="https://jphorq.github.io/Portfolio-Homepage/contact.html" target="_blank" rel="noopener noreferrer"
                        aria-label="JphOrq portfolio contact page (opens in a new tab)">
                         <img class="footer-github-light" src="@Url.Content("~/images/whiteumbrella_dark_Badge.png")" alt="" width="24" height="24" />
-                        @* <img class="footer-github-dark" src="@Url.Content("~/images/whiteumbrella_light_Emblem.png")" alt="" width="24" height="24" /> *@
+                        <img class="footer-github-dark" src="@Url.Content("~/images/whiteumbrella_light_Emblem.png")" alt="" width="24" height="24" />
                     </a>
                 </p>
                 <p class="footer-credit">&copy; 2023 - @DateTime.Now.Year</p>
             </footer>
+            <script src="~/js/footer.js" asp-append-version="true"></script>
         }
 
     </div>
