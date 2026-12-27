@@ -113,9 +113,9 @@ namespace EmployeeManagement.Controllers
             }
 
             var model = new LoginViewModel { ReturnUrl = returnUrl };
-            if (TempData.Peek("OtpUser") is string pendingId && HasActiveCode(pendingId))
+            if (ReadUserId("OtpUser") is string pendingId && HasActiveCode(pendingId))
                 ViewData["CanResumeOtp"] = true;
-            if (TempData.Peek("RetryUserId") is string id && emailOtp.CooldownMilliseconds(id) is > 0 and var ms)
+            if (ReadUserId("RetryUserId") is string id && emailOtp.CooldownMilliseconds(id) is > 0 and var ms)
             {
                 model.UserName = TempData.Peek("RetryUsername") as string;
                 model.RememberMe = TempData.Peek("RetryRemember") is true;
@@ -137,8 +137,16 @@ namespace EmployeeManagement.Controllers
             TempData.Remove("RetryDeliveryFailed");
         }
 
+        // Cookie TempData can deserialize an Identity ID string as a Guid after a redirect.
+        private string ReadUserId(string key) => TempData.Peek(key) switch
+        {
+            string id => id,
+            System.Guid id => id.ToString("D"),
+            _ => null
+        };
+
         private bool HasActiveCode(string userId) =>
-            TempData.Peek("OtpUser") as string == userId &&
+            ReadUserId("OtpUser") == userId &&
             TempData.Peek("OtpToken") is string token &&
             emailOtp.Status(userId, token) != null;
 
@@ -224,7 +232,7 @@ namespace EmployeeManagement.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult VerifyOtp()
         {
-            if (TempData.Peek("OtpUser") is string id && TempData.Peek("OtpToken") is string token
+            if (ReadUserId("OtpUser") is string id && TempData.Peek("OtpToken") is string token
                 && emailOtp.Status(id, token) is { } status)
             {
                 ViewData["MillisecondsLeft"] = status.MillisecondsLeft;
@@ -241,7 +249,7 @@ namespace EmployeeManagement.Controllers
         [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyOtp([FromForm] string[] code)
         {
-            if (TempData.Peek("OtpUser") is not string id || TempData.Peek("OtpToken") is not string token)
+            if (ReadUserId("OtpUser") is not string id || TempData.Peek("OtpToken") is not string token)
                 return RedirectToAction(nameof(VerifyOtp));
 
             var pending = emailOtp.Consume(id, token, string.Concat(code ?? System.Array.Empty<string>()), out var remaining);
