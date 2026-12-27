@@ -55,6 +55,8 @@ namespace EmployeeManagement
                         });
                         services.AddScoped<IEmployeeRepository, SQLEmployeeRepository>();
                         services.AddControllersWithViews();
+                        services.AddMemoryCache();
+                        services.AddSingleton<EmailOtp>();
                     });
 
                     webBuilder.Configure(app =>

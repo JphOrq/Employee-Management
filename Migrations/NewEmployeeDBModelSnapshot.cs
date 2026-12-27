@@ -140,6 +140,11 @@ namespace EmployeeManagement.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<byte>("2FA")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint")
+                        .HasDefaultValue((byte)1);
+
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
@@ -186,6 +191,18 @@ namespace EmployeeManagement.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("generated_otp")
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("ip_address")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("ip_created")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("otp_expires")
+                        .HasColumnType("datetime");
 
                     b.Property<string>("role")
                         .IsRequired()

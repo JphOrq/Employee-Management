@@ -1,4 +1,5 @@
 using EmployeeManagement.ViewModels;
+using EmployeeManagement.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,12 +15,14 @@ namespace EmployeeManagement.Controllers
     {
         private readonly UserManager<IdentityUser> userManager;
         private readonly SignInManager<IdentityUser> signInManager;
+        private readonly EmailOtp emailOtp;
 
         public AccountController(UserManager<IdentityUser> userManager,
-                                 SignInManager<IdentityUser> signInManager)
+                                 SignInManager<IdentityUser> signInManager, EmailOtp emailOtp)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
+            this.emailOtp = emailOtp;
         }
 
         [HttpGet]
@@ -71,9 +74,8 @@ namespace EmployeeManagement.Controllers
 
                 if (result.Succeeded)
                 {
-                    await signInManager.SignInAsync(user, isPersistent: false);
                     TempData["RegisteredUserName"] = user.UserName;
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction(nameof(Login));
                 }
 
                 if (result.Errors.All(error => error.Code == nameof(IdentityErrorDescriber.DuplicateUserName)))
@@ -110,21 +112,96 @@ namespace EmployeeManagement.Controllers
                 return RedirectToLocal(returnUrl);
             }
 
-            return View(new LoginViewModel { ReturnUrl = returnUrl });
+            var model = new LoginViewModel { ReturnUrl = returnUrl };
+            if (TempData.Peek("OtpUser") is string pendingId && HasActiveCode(pendingId))
+                ViewData["CanResumeOtp"] = true;
+            if (TempData.Peek("RetryUserId") is string id && emailOtp.CooldownMilliseconds(id) is > 0 and var ms)
+            {
+                model.UserName = TempData.Peek("RetryUsername") as string;
+                model.RememberMe = TempData.Peek("RetryRemember") is true;
+                ViewData["RetryMilliseconds"] = ms;
+                ViewData["DeliveryFailed"] = TempData.Peek("RetryDeliveryFailed") is true;
+            }
+            else
+            {
+                ClearLoginRetry();
+            }
+            return View(model);
         }
+
+        private void ClearLoginRetry()
+        {
+            TempData.Remove("RetryUserId");
+            TempData.Remove("RetryUsername");
+            TempData.Remove("RetryRemember");
+            TempData.Remove("RetryDeliveryFailed");
+        }
+
+        private bool HasActiveCode(string userId) =>
+            TempData.Peek("OtpUser") as string == userId &&
+            TempData.Peek("OtpToken") is string token &&
+            emailOtp.Status(userId, token) != null;
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
+            ClearLoginRetry();
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
+            var user = await userManager.FindByNameAsync(model.UserName.Trim());
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Invalid username or password.");
+                return View(model);
+            }
+            if (!await userManager.Users
+                .AnyAsync(u => u.Id == user.Id && EF.Property<byte>(u, "2FA") == 0))
+            {
+                var check = await signInManager.CheckPasswordSignInAsync(user, model.Password, true);
+                if (!check.Succeeded || user.TwoFactorEnabled)
+                {
+                    ModelState.AddModelError("", check.IsLockedOut
+                        ? "This account is temporarily locked. Try again later."
+                        : "Invalid username or password.");
+                    return View(model);
+                }
+
+                if (!emailOtp.Enabled)
+                {
+                    ModelState.AddModelError("", "Email verification is unavailable. Please contact your administrator.");
+                    return View(model);
+                }
+                var coolingDown = emailOtp.CooldownMilliseconds(user.Id) > 0;
+                if (coolingDown && HasActiveCode(user.Id))
+                    return RedirectToAction(nameof(VerifyOtp));
+
+                var pending = new EmailOtp.Login(user.Id, user.SecurityStamp, model.RememberMe, model.ReturnUrl);
+                var token = await emailOtp.SendAsync(pending, user.Email, user.UserName);
+                if (token == null)
+                {
+                    if (emailOtp.CooldownMilliseconds(user.Id) > 0)
+                    {
+                        TempData["RetryUserId"] = user.Id;
+                        TempData["RetryUsername"] = user.UserName;
+                        TempData["RetryRemember"] = model.RememberMe;
+                        TempData["RetryDeliveryFailed"] = !coolingDown;
+                        return RedirectToAction(nameof(Login), new { returnUrl = model.ReturnUrl });
+                    }
+                    ModelState.AddModelError("", "Email verification is unavailable. Please contact your administrator.");
+                    return View(model);
+                }
+                TempData["OtpUser"] = user.Id;
+                TempData["OtpToken"] = token;
+                return RedirectToAction(nameof(VerifyOtp));
+            }
+
             var result = await signInManager.PasswordSignInAsync(
-                model.UserName.Trim(),
+                user,
                 model.Password,
                 model.RememberMe,
                 lockoutOnFailure: true);
@@ -141,6 +218,53 @@ namespace EmployeeManagement.Controllers
                     : "Invalid username or password.");
 
             return View(model);
+        }
+
+        [HttpGet, AllowAnonymous]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult VerifyOtp()
+        {
+            if (TempData.Peek("OtpUser") is string id && TempData.Peek("OtpToken") is string token
+                && emailOtp.Status(id, token) is { } status)
+            {
+                ViewData["MillisecondsLeft"] = status.MillisecondsLeft;
+                if (status.AttemptsLeft < EmailOtp.MaxAttempts)
+                    ViewData["AttemptsLeft"] = status.AttemptsLeft;
+            }
+            else
+            {
+                ViewData["AttemptsLeft"] = TempData["OtpExhausted"] is true ? 0 : -1;
+            }
+            return View();
+        }
+
+        [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyOtp([FromForm] string[] code)
+        {
+            if (TempData.Peek("OtpUser") is not string id || TempData.Peek("OtpToken") is not string token)
+                return RedirectToAction(nameof(VerifyOtp));
+
+            var pending = emailOtp.Consume(id, token, string.Concat(code ?? System.Array.Empty<string>()), out var remaining);
+            if (pending == null)
+            {
+                if (remaining is null or 0)
+                {
+                    TempData.Remove("OtpUser");
+                    TempData.Remove("OtpToken");
+                    if (remaining == 0) TempData["OtpExhausted"] = true;
+                }
+                return RedirectToAction(nameof(VerifyOtp));
+            }
+
+            TempData.Remove("OtpUser");
+            TempData.Remove("OtpToken");
+            var user = await userManager.FindByIdAsync(pending.UserId);
+            if (user == null || user.SecurityStamp != pending.Stamp || user.TwoFactorEnabled ||
+                await userManager.IsLockedOutAsync(user) || !await signInManager.CanSignInAsync(user))
+                return RedirectToAction(nameof(Login));
+
+            await signInManager.SignInAsync(user, pending.RememberMe);
+            return RedirectToLocal(pending.ReturnUrl);
         }
 
         [HttpPost]

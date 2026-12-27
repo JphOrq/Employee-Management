@@ -1,0 +1,70 @@
+@using EmployeeManagement.Models
+@{
+    ViewBag.Title = "Verify sign-in";
+    var left = ViewData["AttemptsLeft"] as int?;
+    var ended = left is <= 0;
+}
+<main class="auth-card otp-card">
+    <div class="auth-heading">
+        <span class="otp-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m3 6 9 7 9-7" />
+            </svg>
+        </span>
+        <span class="auth-eyebrow">EMAIL VERIFICATION</span>
+        <h1>@(ended ? "Request a new code" : "Check your email")</h1>
+        @if (!ended)
+        {
+            <p>Enter the six-digit code we emailed you.</p>
+        }
+    </div>
+    @if (ended)
+    {
+        <p class="otp-alert" role="alert">
+            @(left == 0 ? "You've used all five attempts." : "This code has expired or is no longer valid.")
+            Sign in again to get a new code.
+        </p>
+        <a class="auth-submit" href="@Url.Action("Login", "Account")">Return to sign in</a>
+    }
+    else
+    {
+        <form id="otp-form" action="@Url.Action("VerifyOtp", "Account")" method="post">
+            @Html.AntiForgeryToken()
+            <div class="otp-caption">
+                <label for="otp-1">Verification code</label>
+                <span class="otp-time">Expires in <time role="timer" data-ms="@ViewData["MillisecondsLeft"]">@TimeSpan.FromSeconds(Math.Ceiling((int)ViewData["MillisecondsLeft"] / 1000d)).ToString(@"mm\:ss")</time></span>
+            </div>
+            <div class="otp-digits auth-field" role="group" aria-label="Verification code">
+                @for (var i = 1; i <= 6; i++)
+                {
+                    <input class="auth-input otp-code" id="otp-@i" name="code" inputmode="numeric" pattern="[0-9]"
+                           maxlength="@(i == 1 ? 6 : 1)" autocomplete="@(i == 1 ? "one-time-code" : "off")"
+                           required autofocus="@(i == 1)" aria-label="Digit @i of 6"
+                           aria-invalid="@(left.HasValue ? "true" : "false")" aria-describedby="otp-feedback" />
+                }
+            </div>
+            <div id="otp-feedback" class="@(left.HasValue ? "otp-alert" : "otp-hint")" role="@(left.HasValue ? "alert" : "status")">
+                @if (left.HasValue)
+                {
+                    <strong>Incorrect code.</strong>
+                    <span>You have @left @(left == 1 ? "attempt" : "attempts") remaining.</span>
+                    <div class="otp-meter" aria-hidden="true">
+                        @for (var i = 0; i < EmailOtp.MaxAttempts; i++)
+                        {
+                            <span class="@(i < left.Value ? "available" : "")"></span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span>You can paste the entire code.</span>
+                }
+            </div>
+            <button type="submit" class="auth-submit">Verify and sign in <span aria-hidden="true">&rarr;</span></button>
+        </form>
+        <p id="otp-expired" class="otp-alert" role="alert" hidden>This code has expired. Sign in again to get a new code.</p>
+        <script src="@Url.Content("~/js/verify-otp.js")" defer></script>
+        <p class="auth-switch"><a href="@Url.Action("Login", "Account")">Return to sign in</a></p>
+    }
+</main>

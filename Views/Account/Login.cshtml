@@ -15,6 +15,24 @@
         @Html.AntiForgeryToken()
         @Html.HiddenFor(model => model.ReturnUrl)
         @Html.ValidationSummary(true, "", new { @class = "auth-validation-summary" })
+        @if (ViewData["CanResumeOtp"] is true)
+        {
+            <a class="otp-resume" href="@Url.Action("VerifyOtp", "Account")">
+                <strong>Enter your six-digit code <span aria-hidden="true">&rarr;</span></strong>
+                <span>Continue with the code we already emailed you.</span>
+            </a>
+        }
+        @if (ViewData["RetryMilliseconds"] is int ms)
+        {
+            <div class="login-retry" data-ms="@ms" data-user="@Model.UserName">
+                <div role="status">
+                    <strong>@(ViewData["DeliveryFailed"] is true ? "Email delivery failed." : "Please wait before requesting another code.")</strong>
+                    <div>Try signing in again in <time role="timer" aria-live="off">@TimeSpan.FromSeconds(Math.Ceiling(ms / 1000d)).ToString(@"mm\:ss")</time>.</div>
+                </div>
+                <progress max="60000" value="@ms" aria-hidden="true"></progress>
+            </div>
+            <script src="@Url.Content("~/js/login-retry.js")" defer></script>
+        }
 
         <div class="auth-field">
             @Html.LabelFor(model => model.UserName, new { @class = "auth-label" })

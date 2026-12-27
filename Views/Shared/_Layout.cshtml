@@ -2,7 +2,8 @@
     var isAuthPage =
         ViewContext.RouteData.Values["controller"]?.ToString() == "Account" &&
         (ViewContext.RouteData.Values["action"]?.ToString() == "Login" ||
-         ViewContext.RouteData.Values["action"]?.ToString() == "Register");
+         ViewContext.RouteData.Values["action"]?.ToString() == "Register" ||
+         ViewContext.RouteData.Values["action"]?.ToString() == "VerifyOtp");
     var isInfoPage =
         ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
         (ViewContext.RouteData.Values["action"]?.ToString() == "About" ||
@@ -22,7 +23,7 @@
     <link href="@Url.Content("~/css/Error404.css")" rel="stylesheet" />
     @if (isAuthPage)
     {
-        <link href="~/css/auth.css" rel="stylesheet" />
+        <link href="@Url.Content("~/css/auth.css")" rel="stylesheet" />
     }
     @if (isInfoPage)
     {

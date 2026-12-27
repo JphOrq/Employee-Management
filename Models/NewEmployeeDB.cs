@@ -25,6 +25,11 @@ namespace EmployeeManagement.Models
                     .HasMaxLength(6)
                     .IsRequired()
                     .HasDefaultValue("member");
+                user.Property<byte>("2FA").HasDefaultValue((byte)1);
+                user.Property<string>("ip_address").HasColumnType("varchar(255)").IsRequired(false);
+                user.Property<System.DateTime?>("ip_created").HasColumnType("datetime");
+                user.Property<string>("generated_otp").HasColumnType("varchar(64)").IsRequired(false);
+                user.Property<System.DateTime?>("otp_expires").HasColumnType("datetime");
             });
             modelBuilder.Seed();
         }
