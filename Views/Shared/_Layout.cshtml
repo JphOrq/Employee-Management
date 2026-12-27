@@ -92,6 +92,12 @@
         }
 
     <div class="@(isAuthPage ? "auth-content" : isInfoPage ? "portfolio-content" : "content border border-dark p-3")">
+        @if (TempData["RegisteredUserName"] is string registeredUserName)
+        {
+            <div class="alert alert-success" role="status">
+                Account created. Use <strong>@registeredUserName</strong> as your username next time you sign in.
+            </div>
+        }
         @RenderBody()
     </div>
 

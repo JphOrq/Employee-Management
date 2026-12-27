@@ -41,7 +41,7 @@ namespace EmployeeManagement
                                 options.Password.RequireLowercase = true;
                                 options.Password.RequireUppercase = true;
                                 options.Password.RequireNonAlphanumeric = true;
-                                options.User.RequireUniqueEmail = true;
+                                options.User.RequireUniqueEmail = false;
                                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                                 options.Lockout.MaxFailedAccessAttempts = 5;
                                 options.Lockout.AllowedForNewUsers = true;

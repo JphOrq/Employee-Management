@@ -17,9 +17,10 @@
         @Html.ValidationSummary(true, "", new { @class = "auth-validation-summary" })
 
         <div class="auth-field">
-            @Html.LabelFor(model => model.Email, new { @class = "auth-label" })
-            @Html.TextBoxFor(model => model.Email, new { @class = "auth-input", type = "email", placeholder = "you@example.com", autocomplete = "username", required = "required", autofocus = "autofocus" })
-            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "auth-field-error" })
+            @Html.LabelFor(model => model.UserName, new { @class = "auth-label" })
+            @Html.TextBoxFor(model => model.UserName, new { @class = "auth-input", placeholder = "Enter your username", autocomplete = "username", required = "required", autofocus = "autofocus" })
+            @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "auth-field-error" })
+            <small class="auth-help">If your username is your email address, you can still use it here.</small>
         </div>
 
         <div class="auth-field">

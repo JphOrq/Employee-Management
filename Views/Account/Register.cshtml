@@ -8,7 +8,7 @@
     <div class="auth-heading">
         <span class="auth-eyebrow">GET STARTED</span>
         <h1>Create your account</h1>
-        <p>Set up your employee portal access in a few steps.</p>
+        <p>We'll create your username from your first initial and last name.</p>
     </div>
 
     <form action="@Url.Action("Register", "Account")" method="post" class="auth-form">
@@ -16,8 +16,20 @@
         @Html.ValidationSummary(true, "", new { @class = "auth-validation-summary" })
 
         <div class="auth-field">
+            @Html.LabelFor(model => model.FirstName, new { @class = "auth-label" })
+            @Html.TextBoxFor(model => model.FirstName, new { @class = "auth-input", autocomplete = "given-name", maxlength = 100, required = "required", autofocus = "autofocus" })
+            @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "auth-field-error" })
+        </div>
+
+        <div class="auth-field">
+            @Html.LabelFor(model => model.Surname, new { @class = "auth-label" })
+            @Html.TextBoxFor(model => model.Surname, new { @class = "auth-input", autocomplete = "family-name", maxlength = 100, required = "required" })
+            @Html.ValidationMessageFor(model => model.Surname, "", new { @class = "auth-field-error" })
+        </div>
+
+        <div class="auth-field">
             @Html.LabelFor(model => model.Email, new { @class = "auth-label" })
-            @Html.TextBoxFor(model => model.Email, new { @class = "auth-input", type = "email", placeholder = "you@example.com", autocomplete = "email", required = "required", autofocus = "autofocus" })
+            @Html.TextBoxFor(model => model.Email, new { @class = "auth-input", type = "email", placeholder = "you@example.com", autocomplete = "email", required = "required" })
             @Html.ValidationMessageFor(model => model.Email, "", new { @class = "auth-field-error" })
         </div>
 
