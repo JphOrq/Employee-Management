@@ -6,6 +6,9 @@ namespace EmployeeManagement.Models
 {
     public class NewEmployeeDB : IdentityDbContext<IdentityUser>
     {
+        public const string RegistrationNameHash = "registration_name_hash";
+        public const string RegistrationIndex = "UX_Users_RegistrationName_Email";
+
         public NewEmployeeDB(DbContextOptions<NewEmployeeDB> options)
             : base(options)
         {
@@ -30,6 +33,11 @@ namespace EmployeeManagement.Models
                 user.Property<System.DateTime?>("ip_created").HasColumnType("datetime");
                 user.Property<string>("generated_otp").HasColumnType("varchar(64)").IsRequired(false);
                 user.Property<System.DateTime?>("otp_expires").HasColumnType("datetime");
+                user.Property<string>(RegistrationNameHash).HasColumnType("varchar(64)").IsRequired(false);
+                user.HasIndex(RegistrationNameHash, nameof(IdentityUser.NormalizedEmail))
+                    .HasDatabaseName(RegistrationIndex)
+                    .IsUnique()
+                    .HasFilter("[registration_name_hash] IS NOT NULL AND [NormalizedEmail] IS NOT NULL");
             });
             modelBuilder.Seed();
         }

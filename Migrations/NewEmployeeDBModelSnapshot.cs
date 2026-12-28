@@ -204,6 +204,9 @@ namespace EmployeeManagement.Migrations
                     b.Property<DateTime?>("otp_expires")
                         .HasColumnType("datetime");
 
+                    b.Property<string>("registration_name_hash")
+                        .HasColumnType("varchar(64)");
+
                     b.Property<string>("role")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -220,6 +223,11 @@ namespace EmployeeManagement.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("registration_name_hash", "NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Users_RegistrationName_Email")
+                        .HasFilter("[registration_name_hash] IS NOT NULL AND [NormalizedEmail] IS NOT NULL");
 
                     b.ToTable("Users", "dbo", t =>
                         {

@@ -8,7 +8,7 @@
     <div class="auth-heading">
         <span class="auth-eyebrow">GET STARTED</span>
         <h1>Create your account</h1>
-        <p>We'll create your username from your first initial and last name.</p>
+        <p>We'll use the first letter of each given name, followed by your full last name and any suffix.</p>
     </div>
 
     <form action="@Url.Action("Register", "Account")" method="post" class="auth-form">
@@ -25,6 +25,7 @@
             @Html.LabelFor(model => model.Surname, new { @class = "auth-label" })
             @Html.TextBoxFor(model => model.Surname, new { @class = "auth-input", autocomplete = "family-name", maxlength = 100, required = "required" })
             @Html.ValidationMessageFor(model => model.Surname, "", new { @class = "auth-field-error" })
+            <small class="auth-help">Include any suffix here, as in Dela Cruz Jr. or Dela Cruz III.</small>
         </div>
 
         <div class="auth-field">

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -40,19 +41,30 @@ namespace EmployeeManagement.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model)
+        public async Task<IActionResult> Register(RegisterViewModel model, [FromServices] NewEmployeeDB db)
         {
             if (!ModelState.IsValid) return View(model);
 
-            var first = UserNamePart(model.FirstName);
+            var givenNames = model.FirstName
+                .Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries)
+                .Select(UserNamePart)
+                .Where(part => part.Length > 0)
+                .ToArray();
             var surname = UserNamePart(model.Surname);
-            if (first.Length == 0)
+            if (givenNames.Length == 0)
                 ModelState.AddModelError(nameof(model.FirstName), "Enter a first name containing letters.");
             if (surname.Length == 0)
                 ModelState.AddModelError(nameof(model.Surname), "Enter a last name containing letters.");
             if (!ModelState.IsValid) return View(model);
 
-            var stem = $"{first[0]}{surname}";
+            var stem = string.Concat(givenNames.Select(part => part[0])) + surname;
+            var fullName = string.Join(" ", givenNames) + "|" + surname;
+            var nameHash = System.Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fullName)));
+            var email = model.Email.Trim();
+            var normalizedEmail = userManager.NormalizeEmail(email);
+            if (await HasDuplicateRegistrationAsync(normalizedEmail, nameHash, stem))
+                return View(model);
+
             for (var attempt = 0; attempt < 15; attempt++)
             {
                 var candidate = attempt switch
@@ -63,17 +75,21 @@ namespace EmployeeManagement.Controllers
                 };
                 if (await userManager.FindByNameAsync(candidate) != null) continue;
 
-                var user = new IdentityUser { UserName = candidate, Email = model.Email };
+                var user = new IdentityUser { UserName = candidate, Email = email };
+                db.Entry(user).Property<string>(NewEmployeeDB.RegistrationNameHash).CurrentValue = nameHash;
                 IdentityResult result;
                 try
                 {
                     result = await userManager.CreateAsync(user, model.Password);
                 }
                 catch (DbUpdateException ex) when (ex.InnerException is SqlException sql
-                    && sql.Number is 2601 or 2627 && sql.Message.Contains("UserNameIndex"))
+                    && sql.Number is 2601 or 2627
+                    && (sql.Message.Contains("UserNameIndex") || sql.Message.Contains(NewEmployeeDB.RegistrationIndex)))
                 {
-                    // A simultaneous registration claimed this username after validation.
+                    // A concurrent registration may have taken the username or the name/email pair.
                     foreach (var entry in ex.Entries) entry.State = EntityState.Detached;
+                    if (await HasDuplicateRegistrationAsync(normalizedEmail, nameHash, stem))
+                        return View(model);
                     continue;
                 }
 
@@ -95,6 +111,25 @@ namespace EmployeeManagement.Controllers
 
             ModelState.AddModelError("", "Couldn't assign a unique username. Please try again.");
             return View(model);
+        }
+
+        private async Task<bool> HasDuplicateRegistrationAsync(string normalizedEmail, string nameHash, string stem)
+        {
+            var normalizedStem = userManager.NormalizeName(stem);
+            var matches = await userManager.Users
+                .Where(u => u.NormalizedEmail == normalizedEmail)
+                .Select(u => new { u.NormalizedUserName, NameHash = EF.Property<string>(u, NewEmployeeDB.RegistrationNameHash) })
+                .Where(u => u.NameHash == nameHash || (u.NameHash == null && u.NormalizedUserName.StartsWith(normalizedStem)))
+                .ToListAsync();
+
+            // Older records only have the generated username, optionally followed by digits.
+            var duplicate = matches.Any(u => u.NameHash != null ||
+                u.NormalizedUserName.Skip(normalizedStem.Length).All(char.IsAsciiDigit));
+            if (!duplicate) return false;
+
+            ModelState.AddModelError(nameof(RegisterViewModel.Email),
+                "This name and email address are already registered.");
+            return true;
         }
 
         private static string UserNamePart(string name)
