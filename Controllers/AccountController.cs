@@ -13,18 +13,21 @@ using System.Threading.Tasks;
 
 namespace EmployeeManagement.Controllers
 {
-    public class AccountController : Controller
+    public partial class AccountController : Controller
     {
         private readonly UserManager<IdentityUser> userManager;
         private readonly SignInManager<IdentityUser> signInManager;
         private readonly EmailOtp emailOtp;
+        private readonly PasswordRecovery recovery;
 
         public AccountController(UserManager<IdentityUser> userManager,
-                                 SignInManager<IdentityUser> signInManager, EmailOtp emailOtp)
+                                 SignInManager<IdentityUser> signInManager, EmailOtp emailOtp,
+                                 PasswordRecovery recovery)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
             this.emailOtp = emailOtp;
+            this.recovery = recovery;
         }
 
         [HttpGet]
@@ -117,7 +120,7 @@ namespace EmployeeManagement.Controllers
             var model = new LoginViewModel { ReturnUrl = returnUrl };
             if (ReadUserId("OtpUser") is string pendingId && HasActiveCode(pendingId))
                 ViewData["CanResumeOtp"] = true;
-            if (ReadUserId("RetryUserId") is string id && emailOtp.CooldownMilliseconds(id) is > 0 and var ms)
+            if (ReadUserId("RetryUserId") is string id && emailOtp.CooldownMilliseconds(id, ClientIp) is > 0 and var ms)
             {
                 model.UserName = TempData.Peek("RetryUsername") as string;
                 model.RememberMe = TempData.Peek("RetryRemember") is true;
@@ -147,10 +150,19 @@ namespace EmployeeManagement.Controllers
             _ => null
         };
 
+        private string ClientIp
+        {
+            get
+            {
+                var address = HttpContext.Connection.RemoteIpAddress;
+                return address?.IsIPv4MappedToIPv6 == true ? address.MapToIPv4().ToString() : address?.ToString();
+            }
+        }
+
         private bool HasActiveCode(string userId) =>
             ReadUserId("OtpUser") == userId &&
             TempData.Peek("OtpToken") is string token &&
-            emailOtp.Status(userId, token) != null;
+            emailOtp.Status(userId, token, ClientIp) != null;
 
         [HttpPost]
         [AllowAnonymous]
@@ -181,20 +193,27 @@ namespace EmployeeManagement.Controllers
                     return View(model);
                 }
 
+                var ip = ClientIp;
+                if (await DailyOtpVerification.IsVerifiedAsync(userManager, user, ip, emailOtp.Today))
+                {
+                    await signInManager.SignInAsync(user, model.RememberMe);
+                    return RedirectToLocal(model.ReturnUrl);
+                }
+
                 if (!emailOtp.Enabled)
                 {
                     ModelState.AddModelError("", "Email verification is unavailable. Please contact your administrator.");
                     return View(model);
                 }
-                var coolingDown = emailOtp.CooldownMilliseconds(user.Id) > 0;
+                var coolingDown = emailOtp.CooldownMilliseconds(user.Id, ip) > 0;
                 if (coolingDown && HasActiveCode(user.Id))
                     return RedirectToAction(nameof(VerifyOtp));
 
-                var pending = new EmailOtp.Login(user.Id, user.SecurityStamp, model.RememberMe, model.ReturnUrl);
+                var pending = new EmailOtp.Login(user.Id, user.SecurityStamp, model.RememberMe, model.ReturnUrl, ip);
                 var delivery = await emailOtp.SendAsync(pending, user.Email, user.UserName);
                 if (delivery == null)
                 {
-                    if (emailOtp.CooldownMilliseconds(user.Id) > 0)
+                    if (emailOtp.CooldownMilliseconds(user.Id, ip) > 0)
                     {
                         TempData["RetryUserId"] = user.Id;
                         TempData["RetryUsername"] = user.UserName;
@@ -281,7 +300,7 @@ namespace EmployeeManagement.Controllers
         public IActionResult VerifyOtp()
         {
             if (ReadUserId("OtpUser") is string id && TempData.Peek("OtpToken") is string token
-                && emailOtp.Status(id, token) is { } status)
+                && emailOtp.Status(id, token, ClientIp) is { } status)
             {
                 ViewData["MillisecondsLeft"] = status.MillisecondsLeft;
                 if (status.AttemptsLeft < EmailOtp.MaxAttempts)
@@ -300,7 +319,8 @@ namespace EmployeeManagement.Controllers
             if (ReadUserId("OtpUser") is not string id || TempData.Peek("OtpToken") is not string token)
                 return RedirectToAction(nameof(VerifyOtp));
 
-            var (pending, remaining, completedHash) = emailOtp.Consume(id, token, string.Concat(code ?? System.Array.Empty<string>()));
+            var (pending, remaining, completedHash) = emailOtp.Consume(id, token,
+                string.Concat(code ?? System.Array.Empty<string>()), ClientIp);
             if (remaining is > 0)
                 return RedirectToAction(nameof(VerifyOtp));
 
@@ -328,6 +348,9 @@ namespace EmployeeManagement.Controllers
             var user = await userManager.FindByIdAsync(pending.UserId);
             if (user == null || user.SecurityStamp != pending.Stamp || user.TwoFactorEnabled ||
                 await userManager.IsLockedOutAsync(user) || !await signInManager.CanSignInAsync(user))
+                return RedirectToAction(nameof(Login));
+
+            if (!await DailyOtpVerification.RememberAsync(userManager, user, pending.IpAddress, emailOtp.Today))
                 return RedirectToAction(nameof(Login));
 
             await signInManager.SignInAsync(user, pending.RememberMe);

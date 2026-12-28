@@ -1,9 +1,8 @@
 ﻿@{
     var isAuthPage =
         ViewContext.RouteData.Values["controller"]?.ToString() == "Account" &&
-        (ViewContext.RouteData.Values["action"]?.ToString() == "Login" ||
-         ViewContext.RouteData.Values["action"]?.ToString() == "Register" ||
-         ViewContext.RouteData.Values["action"]?.ToString() == "VerifyOtp");
+        ViewContext.RouteData.Values["action"]?.ToString() is
+            "Login" or "Register" or "VerifyOtp" or "ForgotPassword" or "VerifyResetCode" or "ResetPassword";
     var isInfoPage =
         ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
         (ViewContext.RouteData.Values["action"]?.ToString() == "About" ||

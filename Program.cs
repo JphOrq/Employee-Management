@@ -58,6 +58,9 @@ namespace EmployeeManagement
                         services.AddMemoryCache();
                         services.AddSingleton<IOtpMailSender, SmtpOtpMailSender>();
                         services.AddSingleton<EmailOtp>();
+                        services.AddSingleton<IPasswordResetMailSender, SmtpOtpMailSender>();
+                        services.AddSingleton<PasswordRecovery>();
+                        services.AddHostedService(provider => provider.GetRequiredService<PasswordRecovery>());
                     });
 
                     webBuilder.Configure(app =>

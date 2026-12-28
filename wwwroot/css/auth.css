@@ -180,9 +180,12 @@
 
 .login-options {
     display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
     align-items: center;
     justify-content: space-between;
     margin: 0.25rem 0 1.5rem;
+    font-size: .9rem;
 }
 
 .login-remember {
@@ -237,13 +240,15 @@
     font-size: 0.92rem;
 }
 
-.auth-switch a {
+.auth-switch a,
+.login-options a {
     color: #315bd6;
     font-weight: 700;
     text-decoration: none;
 }
 
-.auth-switch a:hover {
+.auth-switch a:hover,
+.login-options a:hover {
     text-decoration: underline;
 }
 
@@ -292,16 +297,19 @@
     margin-bottom: 1.5rem;
 }
 
+.otp-card a.auth-submit:hover {
+    color: #ffffff;
+    text-decoration: none;
+}
+
 .otp-icon {
-    display: grid;
-    place-items: center;
+    display: block;
     width: 4rem;
     height: 4rem;
     margin: 0 auto 1.25rem;
-    border-radius: 1.3rem;
-    background: linear-gradient(135deg, #265bd9, #7141ce);
+    object-fit: contain;
+    border-radius: 50%;
     box-shadow: 0 8px 20px #4338ca33;
-    color: white;
 }
 
 .otp-card .auth-field {

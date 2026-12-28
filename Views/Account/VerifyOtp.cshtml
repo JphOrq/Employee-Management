@@ -1,36 +1,44 @@
 @using EmployeeManagement.Models
 @{
-    ViewBag.Title = "Verify sign-in";
+    var isRecovery = ViewContext.ActionDescriptor.RouteValues["action"] == "VerifyResetCode";
+    ViewBag.Title = isRecovery ? "Verify password reset" : "Verify sign-in";
+    var verifyAction = isRecovery ? "VerifyResetCode" : "VerifyOtp";
+    var retryHint = isRecovery ? "Request a new code to reset your password." : "Sign in again to get a new code.";
     var left = ViewData["AttemptsLeft"] as int?;
     var ended = left is <= 0;
 }
 <main class="auth-card otp-card">
     <div class="auth-heading">
-        <span class="otp-icon" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="3" />
-                <path d="m3 6 9 7 9-7" />
-            </svg>
-        </span>
-        <span class="auth-eyebrow">EMAIL VERIFICATION</span>
+        <img class="otp-icon" src="@Url.Content("~/images/Neon_Blue_EM_Circle_Logo.png")" alt="" width="64" height="64" />
+        <span class="auth-eyebrow">@(isRecovery ? "ACCOUNT RECOVERY" : "EMAIL VERIFICATION")</span>
         <h1>@(ended ? "Request a new code" : "Check your email")</h1>
         @if (!ended)
         {
-            <p>Enter the six-digit code we emailed you.</p>
+            <p>@(isRecovery
+                ? "If the username matches an account, we'll email a six-digit reset code. Enter it below."
+                : "Enter the six-digit code we emailed you.")</p>
         }
     </div>
     @if (ended)
     {
         <p class="otp-alert" role="alert">
             @(left == 0 ? $"You've used all {EmailOtp.MaxAttempts} attempts." : "This code has expired or is no longer valid.")
-            Sign in again to get a new code.
+            @retryHint
         </p>
-        <a class="auth-submit" href="@Url.Action("Login", "Account")">Return to sign in</a>
+        @if (isRecovery)
+        {
+            <a class="auth-submit" href="@Url.Action("ForgotPassword", "Account")">Request a new code</a>
+        }
+        else
+        {
+            <a class="auth-submit" href="@Url.Action("Login", "Account")">Return to sign in</a>
+        }
     }
     else
     {
-        <form id="otp-form" action="@Url.Action("VerifyOtp", "Account")" method="post">
+        <form id="otp-form" action="@Url.Action(verifyAction, "Account")" method="post">
             @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "auth-validation-summary" })
             <div class="otp-caption">
                 <label for="otp-1">Verification code</label>
                 <span class="otp-time">Expires in <time role="timer" data-ms="@ViewData["MillisecondsLeft"]">@TimeSpan.FromSeconds(Math.Ceiling((int)ViewData["MillisecondsLeft"] / 1000d)).ToString(@"mm\:ss")</time></span>
@@ -61,10 +69,17 @@
                     <span>You can paste the entire code.</span>
                 }
             </div>
-            <button type="submit" class="auth-submit">Verify and sign in <span aria-hidden="true">&rarr;</span></button>
+            <button type="submit" class="auth-submit">@(isRecovery ? "Verify code" : "Verify and sign in") <span aria-hidden="true">&rarr;</span></button>
         </form>
-        <p id="otp-expired" class="otp-alert" role="alert" hidden>This code has expired. Sign in again to get a new code.</p>
+        <p id="otp-expired" class="otp-alert" role="alert" hidden>This code has expired. @retryHint</p>
         <script src="@Url.Content("~/js/verify-otp.js")" defer></script>
+        @if (isRecovery)
+        {
+            <p class="auth-switch">No email? Check your spam folder or <a href="@Url.Action("ForgotPassword", "Account")">request a new code</a> after one minute.</p>
+        }
+    }
+    @if (isRecovery || !ended)
+    {
         <p class="auth-switch"><a href="@Url.Action("Login", "Account")">Return to sign in</a></p>
     }
 </main>

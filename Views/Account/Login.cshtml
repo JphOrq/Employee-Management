@@ -11,6 +11,11 @@
         <p>Sign in to continue to your workspace.</p>
     </div>
 
+    @if (TempData["PasswordResetSuccess"] is true)
+    {
+        <p class="alert alert-success" role="status">Password changed. Sign in with your new password.</p>
+    }
+
     <form action="@Url.Action("Login", "Account")" method="post" class="auth-form">
         @Html.AntiForgeryToken()
         @Html.HiddenFor(model => model.ReturnUrl)
@@ -52,6 +57,7 @@
                 @Html.CheckBoxFor(model => model.RememberMe)
                 <span>Remember me</span>
             </label>
+            <a href="@Url.Action("ForgotPassword", "Account")">Forgot password?</a>
         </div>
 
         <button type="submit" class="auth-submit">Sign in <span aria-hidden="true">&rarr;</span></button>

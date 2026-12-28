@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,9 +15,38 @@ public interface IOtpMailSender
     Task<bool> SendAsync(string email, string username, string code);
 }
 
-public sealed class SmtpOtpMailSender(IConfiguration configuration, ILogger<SmtpOtpMailSender> logger) : IOtpMailSender
+public interface IPasswordResetMailSender
 {
-    public async Task<bool> SendAsync(string email, string username, string code)
+    Task<bool> SendResetCodeAsync(string email, string username, string code);
+}
+
+public sealed class SmtpOtpMailSender(IConfiguration configuration, ILogger<SmtpOtpMailSender> logger)
+    : IOtpMailSender, IPasswordResetMailSender
+{
+    public static MailMessage CreateMessage(string sender, string fromName, string email, string username,
+        string code, bool passwordReset = false)
+    {
+        var from = new MailAddress(sender, fromName);
+        var to = new MailAddress(email);
+        var template = passwordReset ? OtpEmailTemplate.PasswordReset : OtpEmailTemplate.SignIn;
+        var message = new MailMessage(from, to)
+        {
+            Subject = template.Subject,
+            BodyEncoding = Encoding.UTF8,
+            Body = template.RenderText(username, code)
+        };
+        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            template.RenderHtml(username, code), Encoding.UTF8, MediaTypeNames.Text.Html));
+        return message;
+    }
+
+    public Task<bool> SendAsync(string email, string username, string code) =>
+        SendMessageAsync(email, username, code, passwordReset: false);
+
+    public Task<bool> SendResetCodeAsync(string email, string username, string code) =>
+        SendMessageAsync(email, username, code, passwordReset: true);
+
+    private async Task<bool> SendMessageAsync(string email, string username, string code, bool passwordReset)
     {
         var settings = configuration.GetSection("EmailOtp");
         var sender = settings["User"];
@@ -28,13 +59,7 @@ public sealed class SmtpOtpMailSender(IConfiguration configuration, ILogger<Smtp
 
         try
         {
-            using var message = new MailMessage
-            {
-                From = new MailAddress(sender, settings["FromName"]),
-                Subject = "Employee Management sign-in code",
-                Body = $"Your sign-in code for {username} is {code}. It expires in five minutes. Do not share it."
-            };
-            message.To.Add(new MailAddress(email));
+            using var message = CreateMessage(sender, settings["FromName"], email, username, code, passwordReset);
             using var client = new SmtpClient(settings["Host"], settings.GetValue<int>("Port"))
             {
                 EnableSsl = true,
