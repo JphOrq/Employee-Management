@@ -56,6 +56,7 @@ namespace EmployeeManagement
                         services.AddScoped<IEmployeeRepository, SQLEmployeeRepository>();
                         services.AddControllersWithViews();
                         services.AddMemoryCache();
+                        services.AddSingleton<IOtpMailSender, SmtpOtpMailSender>();
                         services.AddSingleton<EmailOtp>();
                     });
 

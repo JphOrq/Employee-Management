@@ -22,7 +22,7 @@
     @if (ended)
     {
         <p class="otp-alert" role="alert">
-            @(left == 0 ? "You've used all five attempts." : "This code has expired or is no longer valid.")
+            @(left == 0 ? $"You've used all {EmailOtp.MaxAttempts} attempts." : "This code has expired or is no longer valid.")
             Sign in again to get a new code.
         </p>
         <a class="auth-submit" href="@Url.Action("Login", "Account")">Return to sign in</a>

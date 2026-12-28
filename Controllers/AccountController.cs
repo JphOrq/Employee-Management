@@ -189,8 +189,8 @@ namespace EmployeeManagement.Controllers
                     return RedirectToAction(nameof(VerifyOtp));
 
                 var pending = new EmailOtp.Login(user.Id, user.SecurityStamp, model.RememberMe, model.ReturnUrl);
-                var token = await emailOtp.SendAsync(pending, user.Email, user.UserName);
-                if (token == null)
+                var delivery = await emailOtp.SendAsync(pending, user.Email, user.UserName);
+                if (delivery == null)
                 {
                     if (emailOtp.CooldownMilliseconds(user.Id) > 0)
                     {
@@ -203,8 +203,25 @@ namespace EmployeeManagement.Controllers
                     ModelState.AddModelError("", "Email verification is unavailable. Please contact your administrator.");
                     return View(model);
                 }
+                var address = HttpContext.Connection.RemoteIpAddress;
+                if (address?.IsIPv4MappedToIPv6 == true) address = address.MapToIPv4();
+                var ip = address?.ToString();
+
+                // SQL datetime stores the Philippine wall time without the UTC offset.
+                var updated = await userManager.Users.Where(u => u.Id == user.Id)
+                    .ExecuteUpdateAsync(fields => fields
+                        .SetProperty(u => EF.Property<string>(u, "generated_otp"), delivery.CodeHash)
+                        .SetProperty(u => EF.Property<string>(u, "ip_address"), ip)
+                        .SetProperty(u => EF.Property<System.DateTime?>(u, "ip_created"), delivery.SentAt.DateTime)
+                        .SetProperty(u => EF.Property<System.DateTime?>(u, "otp_expires"), delivery.ExpiresAt.DateTime));
+                if (updated != 1)
+                {
+                    ModelState.AddModelError("", "Unable to complete sign-in. Please try again.");
+                    return View(model);
+                }
+
                 TempData["OtpUser"] = user.Id;
-                TempData["OtpToken"] = token;
+                TempData["OtpToken"] = delivery.Token;
                 return RedirectToAction(nameof(VerifyOtp));
             }
 
@@ -252,20 +269,31 @@ namespace EmployeeManagement.Controllers
             if (ReadUserId("OtpUser") is not string id || TempData.Peek("OtpToken") is not string token)
                 return RedirectToAction(nameof(VerifyOtp));
 
-            var pending = emailOtp.Consume(id, token, string.Concat(code ?? System.Array.Empty<string>()), out var remaining);
-            if (pending == null)
-            {
-                if (remaining is null or 0)
-                {
-                    TempData.Remove("OtpUser");
-                    TempData.Remove("OtpToken");
-                    if (remaining == 0) TempData["OtpExhausted"] = true;
-                }
+            var (pending, remaining, completedHash) = emailOtp.Consume(id, token, string.Concat(code ?? System.Array.Empty<string>()));
+            if (remaining is > 0)
                 return RedirectToAction(nameof(VerifyOtp));
-            }
 
             TempData.Remove("OtpUser");
             TempData.Remove("OtpToken");
+            if (completedHash == null) return RedirectToAction(nameof(VerifyOtp));
+
+            // A newer send may have replaced this challenge while verification was in progress.
+            var cleared = await userManager.Users
+                .Where(u => u.Id == id && EF.Property<string>(u, "generated_otp") == completedHash)
+                .ExecuteUpdateAsync(fields =>
+                {
+                    fields.SetProperty(u => EF.Property<string>(u, "generated_otp"), (string)null)
+                          .SetProperty(u => EF.Property<System.DateTime?>(u, "otp_expires"), (System.DateTime?)null);
+                    if (remaining == 0)
+                        fields.SetProperty(u => EF.Property<System.DateTime?>(u, "ip_created"), (System.DateTime?)null);
+                });
+            if (cleared != 1) return RedirectToAction(nameof(VerifyOtp));
+            if (pending == null)
+            {
+                TempData["OtpExhausted"] = true;
+                return RedirectToAction(nameof(VerifyOtp));
+            }
+
             var user = await userManager.FindByIdAsync(pending.UserId);
             if (user == null || user.SecurityStamp != pending.Stamp || user.TwoFactorEnabled ||
                 await userManager.IsLockedOutAsync(user) || !await signInManager.CanSignInAsync(user))
