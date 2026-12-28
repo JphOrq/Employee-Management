@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -203,18 +205,7 @@ namespace EmployeeManagement.Controllers
                     ModelState.AddModelError("", "Email verification is unavailable. Please contact your administrator.");
                     return View(model);
                 }
-                var address = HttpContext.Connection.RemoteIpAddress;
-                if (address?.IsIPv4MappedToIPv6 == true) address = address.MapToIPv4();
-                var ip = address?.ToString();
-
-                // SQL datetime stores the Philippine wall time without the UTC offset.
-                var updated = await userManager.Users.Where(u => u.Id == user.Id)
-                    .ExecuteUpdateAsync(fields => fields
-                        .SetProperty(u => EF.Property<string>(u, "generated_otp"), delivery.CodeHash)
-                        .SetProperty(u => EF.Property<string>(u, "ip_address"), ip)
-                        .SetProperty(u => EF.Property<System.DateTime?>(u, "ip_created"), delivery.SentAt.DateTime)
-                        .SetProperty(u => EF.Property<System.DateTime?>(u, "otp_expires"), delivery.ExpiresAt.DateTime));
-                if (updated != 1)
+                if (!await RecordOtpDeliveryAsync(user.Id, delivery, HttpContext.Connection.RemoteIpAddress))
                 {
                     ModelState.AddModelError("", "Unable to complete sign-in. Please try again.");
                     return View(model);
@@ -243,6 +234,46 @@ namespace EmployeeManagement.Controllers
                     : "Invalid username or password.");
 
             return View(model);
+        }
+
+        private async Task<bool> RecordOtpDeliveryAsync(string userId, EmailOtp.Delivery delivery, IPAddress address)
+        {
+            var account = userManager.Users.Where(u => u.Id == userId);
+            // Re-read the history if another request changed it between the read and write.
+            for (var attempt = 0; attempt < 3; attempt++)
+            {
+                var previous = await account.Select(u => EF.Property<string>(u, "ip_address")).SingleOrDefaultAsync();
+                var history = RecentIpAddresses(previous, address);
+                var updated = await account.Where(u => EF.Property<string>(u, "ip_address") == previous)
+                    .ExecuteUpdateAsync(fields => fields
+                        .SetProperty(u => EF.Property<string>(u, "generated_otp"), delivery.CodeHash)
+                        .SetProperty(u => EF.Property<string>(u, "ip_address"), history)
+                        .SetProperty(u => EF.Property<System.DateTime?>(u, "ip_created"), delivery.SentAt.DateTime)
+                        .SetProperty(u => EF.Property<System.DateTime?>(u, "otp_expires"), delivery.ExpiresAt.DateTime));
+                if (updated == 1) return true;
+            }
+            return false;
+        }
+
+        private static string RecentIpAddresses(string previous, IPAddress current)
+        {
+            if (current == null) return previous;
+
+            const int limit = 5;
+            var addresses = new List<IPAddress>();
+            void AddLatest(IPAddress address)
+            {
+                if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+                addresses.Remove(address);
+                addresses.Add(address);
+            }
+
+            foreach (var item in (previous ?? string.Empty).Split(','))
+            {
+                if (IPAddress.TryParse(item.Trim(), out var address)) AddLatest(address);
+            }
+            AddLatest(current);
+            return string.Join(",", addresses.TakeLast(limit));
         }
 
         [HttpGet, AllowAnonymous]
